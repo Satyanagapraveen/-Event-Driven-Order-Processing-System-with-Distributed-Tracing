@@ -10,32 +10,17 @@ services:
       timeout: 5s
       retries: 5
 
-  # order-processor:
-  #   build: ./order-processor
-  #   depends_on:
-  #     rabbitmq:
-  #       condition: service_healthy
-  #   environment:
-  #     - RABBITMQ_HOST=rabbitmq
-
   order-processor:
     build: ./order-processor
     depends_on:
       mock-inventory:
         condition: service_healthy
       rabbitmq:
-        condition: service_started
-    environment:
-          - RABBITMQ_HOST=rabbitmq
-
-
-  inventory-processor:
-    build: ./inventory-processor
-    depends_on:
-      rabbitmq:
         condition: service_healthy
     environment:
       - RABBITMQ_HOST=rabbitmq
+      - INVENTORY_URL=http://mock-inventory:8000/inventory/reserve
+      - JAEGER_ENDPOINT=http://jaeger:4317
 
   payment-processor:
     build: ./payment-processor
@@ -44,19 +29,21 @@ services:
         condition: service_healthy
     environment:
       - RABBITMQ_HOST=rabbitmq
+      - JAEGER_ENDPOINT=http://jaeger:4317
+
   jaeger:
     image: jaegertracing/all-in-one:1.57
     ports:
       - "16686:16686"   # UI
       - "4317:4317"     # OTLP gRPC
-    networks:
-      - default
-      
+
   mock-inventory:
     build: ./mock-inventory-service
     container_name: mock-inventory
     ports:
       - "8000:8000"
+    environment:
+      - JAEGER_ENDPOINT=http://jaeger:4317
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 5s
