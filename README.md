@@ -19,31 +19,28 @@ An event-driven microservices system for processing order fulfillment requests w
 
 ## Services
 
-| Service           | Description                                        | Port                    |
-| ----------------- | -------------------------------------------------- | ----------------------- |
-| order-processor   | Consumes order events, validates, checks inventory | -                       |
-| mock-inventory    | HTTP API for inventory reservation                 | 8000                    |
-| payment-processor | Processes payment events                           | -                       |
-| RabbitMQ          | Message broker                                     | 5672 (AMQP), 15672 (UI) |
-| Jaeger            | Distributed tracing                                | 16686 (UI), 4317 (OTLP) |
+| Service | Description | Port |
+|---------|-------------|------|
+| order-processor | Consumes order events, validates, checks inventory | - |
+| mock-inventory | HTTP API for inventory reservation | 8000 |
+| payment-processor | Processes payment events | - |
+| RabbitMQ | Message broker | 5672 (AMQP), 15672 (UI) |
+| Jaeger | Distributed tracing | 16686 (UI), 4317 (OTLP) |
 
 ## Quick Start
 
 ### Prerequisites
-
 - Docker & Docker Compose
 
 ### Setup
 
 1. Clone the repository
 2. Copy environment file:
-
    ```bash
    cp .env.example .env
    ```
 
 3. Start all services:
-
    ```bash
    docker compose up --build
    ```
@@ -55,12 +52,10 @@ An event-driven microservices system for processing order fulfillment requests w
 ### Send a Test Order
 
 Using RabbitMQ Management UI (http://localhost:15672):
-
 - Username: `guest` / Password: `guest`
 - Go to Queues → `order-placed` → Publish message
 
 Sample message:
-
 ```json
 {
   "orderId": "order-001",
@@ -90,7 +85,6 @@ docker compose exec order-processor pytest tests/integration/ -v
 4. Click on a trace to see the full flow
 
 ### Expected Trace Flow
-
 ```
 order-processor: process-order
   └── order-processor: inventory-reservation
@@ -101,7 +95,6 @@ order-processor: process-order
 ## Event Schemas
 
 ### Order Placed Event
-
 ```json
 {
   "orderId": "string (required)",
@@ -112,7 +105,6 @@ order-processor: process-order
 ```
 
 ### Order Fulfilled Event
-
 ```json
 {
   "orderId": "string",
@@ -122,7 +114,6 @@ order-processor: process-order
 ```
 
 ### Order Failed Event
-
 ```json
 {
   "orderId": "string",
@@ -147,11 +138,11 @@ order-processor: process-order
 
 ## Environment Variables
 
-| Variable        | Description           | Default                                      |
-| --------------- | --------------------- | -------------------------------------------- |
-| RABBITMQ_HOST   | RabbitMQ hostname     | rabbitmq                                     |
-| INVENTORY_URL   | Inventory service URL | http://mock-inventory:8000/inventory/reserve |
-| JAEGER_ENDPOINT | Jaeger OTLP endpoint  | http://jaeger:4317                           |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| RABBITMQ_HOST | RabbitMQ hostname | rabbitmq |
+| INVENTORY_URL | Inventory service URL | http://mock-inventory:8000/inventory/reserve |
+| JAEGER_ENDPOINT | Jaeger OTLP endpoint | http://jaeger:4317 |
 
 ## Stopping Services
 
@@ -160,7 +151,6 @@ docker compose down
 ```
 
 To remove volumes:
-
 ```bash
 docker compose down -v
 ```
